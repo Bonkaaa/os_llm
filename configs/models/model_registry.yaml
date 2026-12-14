@@ -1,0 +1,84 @@
+models:
+  M1_qwen4_35b_a3b:
+    hf_repo_fp8_or_native: "Qwen/Qwen4-35B-A3B-FP8"
+    hf_repo_bf16_or_awq_fallback: "Qwen/Qwen4-35B-A3B"
+    served_model_name: "qwen4-35b-a3b"
+    max_model_len: 65536
+    supports_thinking_toggle: true
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: false
+    fp8_kv_cache_safe: true
+    fallback_quantization: null
+    extra_vllm_args: []
+
+  M2_qwen38_27b:
+    hf_repo_fp8_or_native: "Qwen/Qwen3.8-27B-FP8"
+    hf_repo_bf16_or_awq_fallback: "Qwen/Qwen3.8-27B"
+    served_model_name: "qwen38-27b"
+    max_model_len: 32768
+    supports_thinking_toggle: true
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: false
+    fp8_kv_cache_safe: true
+    fallback_quantization: null
+    extra_vllm_args: []
+
+  M3_qwen36_35b_a3b:
+    hf_repo_fp8_or_native: "Qwen/Qwen3.6-35B-A3B-FP8"
+    hf_repo_bf16_or_awq_fallback: "Qwen/Qwen3.6-35B-A3B"
+    served_model_name: "qwen36-35b-a3b"
+    max_model_len: 32768
+    supports_thinking_toggle: true
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: false
+    fp8_kv_cache_safe: true
+    fallback_quantization: null
+    extra_vllm_args: []
+
+  M4_gpt_oss_120b:
+    hf_repo_fp8_or_native: "openai/gpt-oss-120b"
+    hf_repo_bf16_or_awq_fallback: "openai/gpt-oss-120b"
+    served_model_name: "gpt-oss-120b"
+    max_model_len: 65536
+    supports_thinking_toggle: false
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: false
+    fp8_kv_cache_safe: false
+    fallback_quantization: null
+    extra_vllm_args: []
+
+  M5_glm45_air:
+    hf_repo_fp8_or_native: "zai-org/GLM-4.5-Air-FP8"
+    hf_repo_bf16_or_awq_fallback: "zai-org/GLM-4.5-Air"
+    served_model_name: "glm45-air"
+    max_model_len: 32768
+    supports_thinking_toggle: true
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: false
+    fp8_kv_cache_safe: true
+    fallback_quantization: null
+    extra_vllm_args: []
+
+  M6_llama33_70b:
+    hf_repo_fp8_or_native: "meta-llama/Llama-3.3-70B-Instruct-FP8"
+    hf_repo_bf16_or_awq_fallback: "casperhansen/llama-3.3-70b-instruct-awq"
+    served_model_name: "llama33-70b"
+    max_model_len: 32768
+    supports_thinking_toggle: false
+    recommended_temp_thinking: 0.6
+    recommended_temp_non_thinking: 0.2
+    top_p: 0.95
+    gated: true
+    fp8_kv_cache_safe: true
+    fallback_quantization: "awq_marlin"
+    extra_vllm_args: []

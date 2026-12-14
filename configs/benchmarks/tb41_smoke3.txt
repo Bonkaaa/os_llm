@@ -1,0 +1,5 @@
+# 3 lightweight CPU tasks for <10 minute end-to-end smoke testing.
+# Seeded with verified Terminal-Bench 2.1 lightweight tasks; update if targeting TB 4.1 task IDs.
+configure-git-webserver
+regex-log
+log-summary-date-ranges

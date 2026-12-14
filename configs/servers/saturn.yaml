@@ -1,0 +1,82 @@
+server_name: "saturn"
+gpu_count: 2
+tensor_parallel_size: 2
+gpu_memory_utilization: 0.90
+vllm_port: 8000
+default_models_queue:
+  - "M2_qwen38_27b"
+  - "M3_qwen36_35b_a3b"
+  - "M6_llama33_70b"
+
+modes:
+  smoke:
+    - job_id: "S-0_smoke"
+      model_key: "M2_qwen38_27b"
+      suite: "smoke"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 1
+
+  pilot:
+    - job_id: "S-1_pilot_tb41"
+      model_key: "M2_qwen38_27b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 1
+
+  phase1:
+    - job_id: "S-2_main_m2_on_tb41"
+      model_key: "M2_qwen38_27b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "S-2_main_m2_on_tb21"
+      model_key: "M2_qwen38_27b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "S-3_ctrl_m2_off_tb41"
+      model_key: "M2_qwen38_27b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "off"
+      k: 3
+    - job_id: "S-3_ctrl_m2_off_tb21"
+      model_key: "M2_qwen38_27b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "off"
+      k: 3
+    - job_id: "S-4_ctrl_m2_agent"
+      model_key: "M2_qwen38_27b"
+      suite: "tb41_cpu"
+      agent: "mini-swe-agent"
+      thinking: "on"
+      k: 3
+    - job_id: "S-5_main_m3_tb41"
+      model_key: "M3_qwen36_35b_a3b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "S-5_main_m3_tb21"
+      model_key: "M3_qwen36_35b_a3b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "S-6_main_m6_tb41"
+      model_key: "M6_llama33_70b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "default"
+      k: 3
+    - job_id: "S-6_main_m6_tb21"
+      model_key: "M6_llama33_70b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "default"
+      k: 3

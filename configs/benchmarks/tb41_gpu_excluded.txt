@@ -1,0 +1,5 @@
+# 3 GPU-requiring tasks in Terminal-Bench 4.1 (excluded to run 63 CPU-only tasks).
+# Verify any additional hardware-incompatible tasks during pilot run and append here.
+jax-speedrun-gpu
+fp8-rmsnorm-gemm
+math-eval-grader

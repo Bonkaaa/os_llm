@@ -1,0 +1,76 @@
+server_name: "neptune"
+gpu_count: 1
+tensor_parallel_size: 1
+gpu_memory_utilization: 0.92
+vllm_port: 8000
+default_models_queue:
+  - "M1_qwen4_35b_a3b"
+  - "M4_gpt_oss_120b"
+  - "M5_glm45_air"
+
+modes:
+  smoke:
+    - job_id: "N-0_smoke"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "smoke"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 1
+
+  pilot:
+    - job_id: "N-1_pilot_tb41"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 1
+    - job_id: "N-1_pilot_tb21"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 1
+
+  phase1:
+    - job_id: "N-2_main_m1_tb41"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "N-2_main_m1_tb21"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "N-3_ctrl_m1_agent"
+      model_key: "M1_qwen4_35b_a3b"
+      suite: "tb41_cpu"
+      agent: "mini-swe-agent"
+      thinking: "on"
+      k: 3
+    - job_id: "N-4_main_m4_tb41"
+      model_key: "M4_gpt_oss_120b"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "default"
+      k: 3
+    - job_id: "N-4_main_m4_tb21"
+      model_key: "M4_gpt_oss_120b"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "default"
+      k: 3
+    - job_id: "N-5_main_m5_tb41"
+      model_key: "M5_glm45_air"
+      suite: "tb41_cpu"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3
+    - job_id: "N-5_main_m5_tb21"
+      model_key: "M5_glm45_air"
+      suite: "tb21_full"
+      agent: "terminus-2"
+      thinking: "on"
+      k: 3

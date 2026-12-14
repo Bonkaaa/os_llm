@@ -1,0 +1,42 @@
+# Stratified 30-task Dev subset from Terminal-Bench 2.1 (used in Sprint 4 iterative tuning).
+# Verify distribution against pilot pass rates before freezing Sprint 4 Dev experiments.
+
+# Software & Compile (8)
+build-cython-ext
+build-pov-ray
+cobol-modernization
+compile-compcert
+fix-ocaml-gc
+make-doom-for-mips
+schemelike-metacircular-eval
+write-compressor
+
+# SysAdmin, Network & Git (7)
+configure-git-webserver
+kv-store-grpc
+nginx-request-logging
+pypi-server
+qemu-alpine-ssh
+qemu-startup
+sanitize-git-repo
+
+# Security & Crypto (4)
+extract-elf
+feal-differential-cryptanalysis
+openssl-selfsigned-cert
+vulnerable-secret
+
+# Science & ML (6)
+adaptive-rejection-sampler
+caffe-cifar-10
+dna-assembly
+hf-model-inference
+mcmc-sampling-stan
+raman-fitting
+
+# Data & CLI (5)
+filter-js-from-html
+log-summary-date-ranges
+overfull-hbox
+regex-chess
+regex-log

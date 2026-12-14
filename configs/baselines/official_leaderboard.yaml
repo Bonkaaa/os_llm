@@ -1,0 +1,59 @@
+benchmarks:
+  tb41:
+    dataset: "terminal-bench/terminal-bench@4.1.0"
+    total_tasks: 66
+    cpu_only_tasks: 63
+    baselines:
+      - name: "Copilot Fusion"
+        agent: "proprietary"
+        pass_at_1: 71.2
+        category: "closed_frontier"
+      - name: "Opus 5.5 + Claude Code"
+        agent: "claude-code"
+        pass_at_1: 65.8
+        category: "closed_frontier"
+      - name: "Gemini 4 Carbon + Antigravity CLI"
+        agent: "antigravity-cli"
+        pass_at_1: 64.5
+        category: "closed_frontier"
+      - name: "GPT-6.2 Astra + Codex"
+        agent: "codex"
+        pass_at_1: 62.1
+        category: "closed_frontier"
+      - name: "Qwen4 Max + mini-SWE-agent"
+        agent: "mini-swe-agent"
+        pass_at_1: 45.2
+        category: "flagship_os"
+      - name: "Qwen4-35B-A3B (reference)"
+        agent: "terminus-2"
+        pass_at_1: 21.2
+        category: "mid_os"
+
+  tb21:
+    dataset: "terminal-bench/terminal-bench-2-1"
+    total_tasks: 89
+    baselines:
+      - name: "Gemini 3.1 Pro"
+        agent: "terminus-2"
+        pass_at_1: 68.1
+        category: "closed_frontier"
+      - name: "GPT-5.3-Codex"
+        agent: "terminus-2"
+        pass_at_1: 68.5
+        category: "closed_frontier"
+      - name: "Claude Opus 4.6-4.8"
+        agent: "terminus-2"
+        pass_at_1: 64.5
+        category: "closed_frontier"
+      - name: "Claude Sonnet"
+        agent: "terminus-2"
+        pass_at_1: 55.0
+        category: "closed_frontier"
+      - name: "Qwen3.6-35B-A3B (reference)"
+        agent: "terminus-2"
+        pass_at_1: 44.6
+        category: "mid_os"
+      - name: "gpt-oss-120b (reference)"
+        agent: "terminus-2"
+        pass_at_1: 16.5
+        category: "large_os"
