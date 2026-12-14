@@ -1,0 +1,45 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.venv-*/
+venv/
+
+# Harbor Raw Jobs & Docker Artifacts (large logs/trajectories)
+jobs/
+harbor_cache/
+logs/
+.pids/
+.checkpoints/
+*.tar
+*.tar.gz
+
+# Model Weights & Caches
+/models/
+hf_cache/
+*.gguf
+*.safetensors
+*.bin
+
+# Test & Local Agent Caches
+.pytest_cache/
+.agents/
+skills-lock.json
+
+# Raw Intermediate Data (commit only aggregated CSV/JSON/figures under results/summary/)
+results/raw/
+wandb/
+
+# Secrets & Local Env
+.env
+.env.local
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
