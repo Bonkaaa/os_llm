@@ -1,0 +1,94 @@
+"""Harbor CLI command builder and host concurrency calculation."""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from os_llm_agent.utils.config_loader import (
+    DEFAULT_CONFIG_DIR,
+    ModelSpec,
+    load_task_list,
+)
+
+SUITE_DATASETS: dict[str, str] = {
+    "smoke": "terminal-bench/terminal-bench-2-1",
+    "tb41_cpu": "terminal-bench/terminal-bench@4.1.0",
+    "tb21_full": "terminal-bench/terminal-bench-2-1",
+    "tb21_dev30": "terminal-bench/terminal-bench-2-1",
+}
+
+
+def compute_n_concurrent(
+    avail_ram_gb: float, min_c: int = 1, max_c: int = 4
+) -> int:
+    """Compute safe Harbor container concurrency from available host RAM."""
+    raw = math.floor(avail_ram_gb / 20.0)
+    return max(min_c, min(max_c, raw))
+
+
+def build_harbor_command(
+    suite: str,
+    agent: str,
+    model_spec: ModelSpec,
+    thinking: str,
+    k: int,
+    n_concurrent: int,
+    run_id: str,
+    jobs_dir: str = "jobs",
+    config_dir: Path = DEFAULT_CONFIG_DIR,
+) -> list[str]:
+    """Build `harbor run` CLI arguments for a benchmark suite and model."""
+    if suite not in SUITE_DATASETS:
+        raise ValueError(f"Unsupported benchmark suite: {suite!r}")
+
+    cmd = [
+        "harbor",
+        "run",
+        "-d",
+        SUITE_DATASETS[suite],
+        "-e",
+        "docker",
+        "-a",
+        agent,
+        "-m",
+        f"openai/{model_spec.served_model_name}",
+        "--n-concurrent",
+        str(n_concurrent),
+        "-k",
+        str(k),
+        "--jobs-dir",
+        jobs_dir,
+        "--job-name",
+        run_id,
+    ]
+
+    benchmarks_dir = config_dir / "benchmarks"
+    if suite == "tb41_cpu":
+        for task in load_task_list(benchmarks_dir / "tb41_gpu_excluded.txt"):
+            cmd.extend(["-x", task])
+    elif suite == "smoke":
+        for task in load_task_list(benchmarks_dir / "tb41_smoke3.txt"):
+            cmd.extend(["-t", task])
+    elif suite == "tb21_dev30":
+        for task in load_task_list(benchmarks_dir / "tb21_dev30.txt"):
+            cmd.extend(["-t", task])
+
+    if agent == "terminus-2":
+        temp = (
+            model_spec.recommended_temp_thinking
+            if thinking == "on"
+            else model_spec.recommended_temp_non_thinking
+        )
+        cmd.extend(["--ak", f"temperature={temp}"])
+
+        llm_call_kwargs: dict = {"top_p": model_spec.top_p}
+        if model_spec.supports_thinking_toggle and thinking in ("on", "off"):
+            llm_call_kwargs["extra_body"] = {
+                "chat_template_kwargs": {"enable_thinking": thinking == "on"}
+            }
+        serialized = json.dumps(llm_call_kwargs, separators=(",", ":"))
+        cmd.extend(["--ak", f"llm_call_kwargs={serialized}"])
+
+    return cmd
