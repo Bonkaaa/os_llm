@@ -1,0 +1,16 @@
+# Canonical 7 technical domains for Terminal-Bench 4.1 (tb41).
+# Populate `tasks:` with exact `task_id: <Domain>` entries once the TB 4.1 dataset
+# metadata is pulled via Harbor on a Linux server. Parser fallback order:
+#   1. Exact `task_id` lookup in `tasks` below
+#   2. `domain` / `category` field recorded in Harbor trial `result.json`
+#   3. "Unknown" (no heuristic guessing)
+domains:
+  - "Software"
+  - "Science"
+  - "Machine Learning"
+  - "Operations"
+  - "Security"
+  - "Hardware"
+  - "Media"
+
+tasks: {}
