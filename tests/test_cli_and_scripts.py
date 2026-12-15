@@ -292,3 +292,21 @@ def test_export_sync_script_invokes_summary_and_atif() -> None:
     )
     assert "export-summary" in sync_script
     assert "export-atif" in sync_script
+
+
+def test_scripts_are_repo_isolated_and_shared_server_safe() -> None:
+    common_sh = (REPO_ROOT / "scripts" / "lib" / "common.sh").read_text(encoding="utf-8")
+    bootstrap_sh = (REPO_ROOT / "scripts" / "steps" / "00_bootstrap.sh").read_text(
+        encoding="utf-8"
+    )
+    stop_vllm_sh = (REPO_ROOT / "scripts" / "steps" / "04_stop_vllm.sh").read_text(
+        encoding="utf-8"
+    )
+
+    assert "${REPO_ROOT}/.tools/bin" in common_sh
+    assert "${REPO_ROOT}/hf_cache" in common_sh
+    assert "$HOME/.cache/huggingface" not in common_sh
+    assert "${HOME}/.local/bin" not in common_sh
+    assert "${HOME}/.local/bin" not in bootstrap_sh
+    assert "UV_INSTALL_DIR" in bootstrap_sh
+    assert "docker container prune" not in stop_vllm_sh

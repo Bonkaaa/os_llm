@@ -3,8 +3,19 @@
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export REPO_ROOT
-export PATH="${HOME}/.local/bin:${PATH}"
+export REPO_LOCAL_BIN="${REPO_ROOT}/.tools/bin"
+export PATH="${REPO_LOCAL_BIN}:${REPO_ROOT}/.venv-eval/bin:${PATH}"
 export LC_ALL=C
+
+# Keep all tool installations, Python caches, and XDG state strictly inside the repo.
+export UV_CACHE_DIR="${UV_CACHE_DIR:-${REPO_ROOT}/.cache/uv}"
+export UV_PYTHON_INSTALL_DIR="${UV_PYTHON_INSTALL_DIR:-${REPO_ROOT}/.cache/uv/python}"
+export UV_TOOL_DIR="${UV_TOOL_DIR:-${REPO_ROOT}/.tools/uv-tools}"
+export UV_TOOL_BIN_DIR="${UV_TOOL_BIN_DIR:-${REPO_LOCAL_BIN}}"
+export PIP_CACHE_DIR="${PIP_CACHE_DIR:-${REPO_ROOT}/.cache/pip}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-${REPO_ROOT}/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-${REPO_ROOT}/.local/share}"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${REPO_ROOT}/.config}"
 
 _trim_ws() {
   local s="$1"
@@ -47,8 +58,16 @@ fi
 
 export VLLM_HOST="${VLLM_HOST:-0.0.0.0}"
 export VLLM_PORT="${VLLM_PORT:-8000}"
-export HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}"
+export HF_HOME="${HF_HOME:-${REPO_ROOT}/hf_cache}"
+if [[ "${HF_HOME}" != /* ]]; then
+  export HF_HOME="${REPO_ROOT}/${HF_HOME}"
+fi
+export HF_HUB_CACHE="${HF_HUB_CACHE:-${HF_HOME}/hub}"
+export HUGGINGFACE_HUB_CACHE="${HUGGINGFACE_HUB_CACHE:-${HF_HOME}/hub}"
 export HF_HUB_ENABLE_HF_TRANSFER="${HF_HUB_ENABLE_HF_TRANSFER:-1}"
+export TORCH_HOME="${TORCH_HOME:-${REPO_ROOT}/.cache/torch}"
+export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-${REPO_ROOT}/.cache/triton}"
+export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-${REPO_ROOT}/.cache/vllm}"
 
 EVAL_PYTHON="${REPO_ROOT}/.venv-eval/bin/python"
 if [[ ! -x "$EVAL_PYTHON" ]]; then

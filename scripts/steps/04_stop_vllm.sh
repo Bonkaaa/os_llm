@@ -66,6 +66,5 @@ if command -v nvidia-smi >/dev/null 2>&1; then
   fi
 fi
 
-if command -v docker >/dev/null 2>&1; then
-  docker container prune -f >/dev/null 2>&1 || true
-fi
+# Never run global Docker container/image prune on shared servers, as it would
+# delete stopped containers belonging to other users on the same Docker daemon.

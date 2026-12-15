@@ -5,13 +5,25 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../lib/common.sh"
 
 init_logging "bootstrap"
-log_info "Bootstrapping OS-LLM-Agent environment under ${REPO_ROOT}"
+log_info "Bootstrapping OS-LLM-Agent environment strictly inside ${REPO_ROOT}"
 
-export PATH="${HOME}/.local/bin:${PATH}"
+mkdir -p \
+  "${REPO_LOCAL_BIN}" \
+  "${UV_TOOL_DIR}" \
+  "${UV_CACHE_DIR}" \
+  "${XDG_DATA_HOME}" \
+  "${XDG_CONFIG_HOME}" \
+  "${HF_HOME}" \
+  "${REPO_ROOT}/logs" \
+  "${REPO_ROOT}/.pids" \
+  "${REPO_ROOT}/.checkpoints" \
+  "${REPO_ROOT}/jobs" \
+  "${REPO_ROOT}/results/exported/neptune" \
+  "${REPO_ROOT}/results/exported/saturn"
 
-if ! command -v uv >/dev/null 2>&1; then
-  log_info "Installing uv..."
-  curl -LsSf https://astral.sh/uv/install.sh | sh
+if [[ ! -x "${REPO_LOCAL_BIN}/uv" ]] && ! command -v uv >/dev/null 2>&1; then
+  log_info "Installing uv into ${REPO_LOCAL_BIN}..."
+  curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="${REPO_LOCAL_BIN}" UV_NO_MODIFY_PATH=1 sh
 fi
 log_info "uv version: $(uv --version)"
 
@@ -39,13 +51,4 @@ if ! docker info >/dev/null 2>&1; then
   exit 1
 fi
 log_info "Docker daemon verified."
-
-mkdir -p \
-  "${REPO_ROOT}/logs" \
-  "${REPO_ROOT}/.pids" \
-  "${REPO_ROOT}/.checkpoints" \
-  "${REPO_ROOT}/jobs" \
-  "${REPO_ROOT}/results/exported/neptune" \
-  "${REPO_ROOT}/results/exported/saturn"
-
-log_info "Bootstrap complete."
+log_info "Bootstrap complete (all tools, venvs, and caches are isolated inside ${REPO_ROOT})."

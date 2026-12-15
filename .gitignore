@@ -8,6 +8,10 @@ build/
 .venv/
 .venv-*/
 venv/
+.tools/
+.cache/
+.local/
+.config/
 
 # Harbor Raw Jobs & Docker Artifacts (large logs/trajectories)
 jobs/

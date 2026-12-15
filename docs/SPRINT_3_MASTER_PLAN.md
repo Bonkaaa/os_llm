@@ -98,11 +98,12 @@ cd os_llm
 cp .env.example .env
 nano .env
 ```
-Điền nội dung tối thiểu cho `.env` (chỉnh `HF_HOME` theo phân vùng đĩa rộng nhất bạn thấy ở Bước 1.1):
+Điền nội dung tối thiểu cho `.env` (để trống `HF_HOME=` để toàn bộ weights lưu vào `<repo>/hf_cache`, **tuyệt đối nằm trong thư mục repo**):
 ```env
 # Hugging Face authentication & cache location
+# Để trống HF_HOME để tự lưu trong <repo>/hf_cache
 HF_TOKEN=hf_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-HF_HOME=/data/hf_cache
+HF_HOME=
 HF_HUB_ENABLE_HF_TRANSFER=1
 
 # Local vLLM server settings
@@ -123,7 +124,7 @@ HARBOR_API_BASE_OVERRIDE=
 ```bash
 bash scripts/steps/00_bootstrap.sh
 ```
-Lệnh này sẽ tự động: cài `uv`, tạo `.venv-vllm` (vLLM + `huggingface_hub[cli]` + `hf_transfer`), tạo `.venv-eval` (cài `os-llm-agent`), cài `harbor`, kiểm tra Docker và tạo sẵn thư mục `logs/`, `.pids/`, `.checkpoints/`, `jobs/`, `results/exported/`.
+Lệnh này sẽ tự động cài **toàn bộ công cụ và cache vào ngay bên trong thư mục repo** (không ghi ra `$HOME`): `uv` vào `.tools/bin/`, `harbor` vào `.tools/uv-tools/`, `.venv-vllm`, `.venv-eval`, các thư mục `.cache/`, `hf_cache/`, `logs/`, `.pids/`, `.checkpoints/`, `jobs/`, `results/exported/`, và kiểm tra Docker.
 
 ### Bước 1.5: Chạy Preflight kiểm tra an toàn
 ```bash
@@ -241,15 +242,15 @@ git add results/exported/saturn/
 git commit -m "results(saturn): complete M2_qwen38_27b phase1"
 git push origin main
 
-# (Tùy chọn nếu thiếu ổ cứng) Xóa cache weights của M2 trong HF_HOME
-rm -rf "${HF_HOME}/hub/models--Qwen--Qwen3.8-27B"*
+# (Tùy chọn nếu thiếu ổ cứng) Xóa cache weights của M2 ngay trong <repo>/hf_cache
+rm -rf ./hf_cache/hub/models--Qwen--Qwen3.8-27B*
 
 # 2. Chạy toàn bộ 2 jobs của M3_qwen36_35b_a3b
 bash scripts/run_saturn.sh --mode phase1 --only-model M3_qwen36_35b_a3b
 git add results/exported/saturn/
 git commit -m "results(saturn): complete M3_qwen36_35b_a3b phase1"
 git push origin main
-rm -rf "${HF_HOME}/hub/models--Qwen--Qwen3.6-35B-A3B"*
+rm -rf ./hf_cache/hub/models--Qwen--Qwen3.6-35B-A3B*
 
 # 3. Chạy toàn bộ 2 jobs của M6_llama33_70b
 bash scripts/run_saturn.sh --mode phase1 --only-model M6_llama33_70b
@@ -282,7 +283,7 @@ tmux new -s os_eval
 git clone <URL_REPO_GIT_CUA_BAN> os_llm
 cd os_llm
 cp .env.example .env
-nano .env   # Điền HF_HOME (>= 350GB trống), HF_TOKEN, VLLM_READY_TIMEOUT=1800
+nano .env   # Điền HF_TOKEN, VLLM_READY_TIMEOUT=1800, để trống HF_HOME= để lưu trong <repo>/hf_cache
 
 # 2. Bootstrap & Preflight (chạy 1 lần)
 bash scripts/steps/00_bootstrap.sh
@@ -355,9 +356,9 @@ docker ps
 
 ### Xử lý sự cố thường gặp
 * **Tải model lần đầu lâu hơn 15 phút (vLLM timeout):**
-  * Tăng `VLLM_READY_TIMEOUT=3600` trong `.env`, hoặc tải trước bằng CLI trong `.venv-vllm`:
+  * Tăng `VLLM_READY_TIMEOUT=3600` trong `.env`, hoặc tải trước bằng CLI trong `.venv-vllm` (nhớ trỏ `HF_HOME` vào repo):
     ```bash
-    .venv-vllm/bin/hf download Qwen/Qwen3.8-27B
+    HF_HOME="$(pwd)/hf_cache" .venv-vllm/bin/hf download Qwen/Qwen3.8-27B
     ```
   * Sau đó chạy lại đúng lệnh `bash scripts/run_saturn.sh --mode ...` (hệ thống tự resume).
 * **Muốn dừng khẩn cấp và đảm bảo nhả sạch VRAM:**
@@ -377,10 +378,8 @@ docker ps
   ```
 * **Giải phóng dung lượng đĩa sau khi đã `export` và `git push` xong kết quả:**
   ```bash
-  # Xóa raw jobs nặng (chỉ làm SAU KHI results/exported/<server>/ đã push lên Git!)
+  # Xóa raw jobs nặng và cache trong repo (chỉ làm SAU KHI results/exported/<server>/ đã push lên Git!)
   rm -rf jobs/*
-
-  # Dọn container dừng và build cache Docker
-  docker container prune -f
-  docker image prune -f
+  rm -rf hf_cache/hub/models--*
   ```
+  > **Lưu ý trên server dùng chung:** Không chạy `docker container prune -f` hay `docker image prune -f` toàn cục để tránh xóa nhầm container/image của người khác.
