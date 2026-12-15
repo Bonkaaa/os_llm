@@ -40,6 +40,10 @@ fi
 init_logging "$SERVER"
 mkdir -p "${REPO_ROOT}/logs" "${REPO_ROOT}/.pids"
 
+if [[ -z "${CUDA_VISIBLE_DEVICES:-}" && -f "${REPO_ROOT}/.pids/env_runtime.sh" ]]; then
+  source "${REPO_ROOT}/.pids/env_runtime.sh"
+fi
+
 bash "${REPO_ROOT}/scripts/steps/04_stop_vllm.sh" < /dev/null
 
 model_json="$("$EVAL_PYTHON" -m os_llm_agent.cli model-info --config-dir "${REPO_ROOT}/configs" --model "$MODEL")"

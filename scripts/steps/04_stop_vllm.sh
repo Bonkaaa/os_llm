@@ -4,6 +4,10 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../lib/common.sh"
 
+if [[ -z "${CUDA_VISIBLE_DEVICES:-}" && -f "${REPO_ROOT}/.pids/env_runtime.sh" ]]; then
+  source "${REPO_ROOT}/.pids/env_runtime.sh"
+fi
+
 is_vllm_alive() {
   local pid="$1"
   kill -0 "-${pid}" 2>/dev/null || kill -0 "$pid" 2>/dev/null

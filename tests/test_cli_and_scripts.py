@@ -310,3 +310,14 @@ def test_scripts_are_repo_isolated_and_shared_server_safe() -> None:
     assert "${HOME}/.local/bin" not in bootstrap_sh
     assert "UV_INSTALL_DIR" in bootstrap_sh
     assert "docker container prune" not in stop_vllm_sh
+
+    preflight_sh = (REPO_ROOT / "scripts" / "steps" / "01_preflight.sh").read_text(
+        encoding="utf-8"
+    )
+    start_vllm_sh = (REPO_ROOT / "scripts" / "steps" / "02_start_vllm.sh").read_text(
+        encoding="utf-8"
+    )
+    assert "select_free_gpus" in preflight_sh
+    assert "export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}" in preflight_sh
+    assert "env_runtime.sh" in start_vllm_sh
+    assert "env_runtime.sh" in stop_vllm_sh

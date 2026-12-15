@@ -11,6 +11,7 @@ from os_llm_agent.utils.vllm_helper import (
     build_vllm_command,
     detect_gpu_arch,
     has_nvlink,
+    select_free_gpus,
     wait_vllm_ready,
 )
 
@@ -279,3 +280,16 @@ def test_wait_vllm_ready_timeout_raises() -> None:
             poll_interval_s=0.01,
             client=client,
         )
+
+
+def test_select_free_gpus_auto_picks_clean_gpus_and_respects_requested() -> None:
+    smi_4gpus = "0, 24000\n1, 18000\n2, 12\n3, 8\n"
+    assert select_free_gpus(smi_4gpus, expected_gpus=2) == [2, 3]
+    assert select_free_gpus(smi_4gpus, expected_gpus=1) == [3]
+
+    with pytest.raises(RuntimeError, match="Need 3 free GPU"):
+        select_free_gpus(smi_4gpus, expected_gpus=3)
+
+    assert select_free_gpus("2, 12\n3, 8\n", expected_gpus=2, requested_devices="2,3") == [2, 3]
+    with pytest.raises(RuntimeError, match="Requested GPU"):
+        select_free_gpus("0, 24000\n2, 12\n", expected_gpus=2, requested_devices="0,2")

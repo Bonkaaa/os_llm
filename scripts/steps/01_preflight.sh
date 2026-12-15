@@ -41,28 +41,19 @@ fi
 log_info "CLI binaries verified (harbor + .venv-vllm/bin/vllm)."
 
 expected_gpus="$("$EVAL_PYTHON" -c "from pathlib import Path; from os_llm_agent.utils.config_loader import load_server_config; print(load_server_config('${SERVER}', Path('${REPO_ROOT}/configs')).gpu_count)")"
-smi_args=(--query-gpu=memory.used --format=csv,noheader,nounits)
+smi_args=(--query-gpu=index,memory.used --format=csv,noheader,nounits)
 if [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
   smi_args+=(-i "$CUDA_VISIBLE_DEVICES")
 fi
 smi_out="$(nvidia-smi "${smi_args[@]}")"
-mapfile -t gpu_mem_used <<< "$smi_out"
-actual_gpus="${#gpu_mem_used[@]}"
+selected_gpus="$("$EVAL_PYTHON" -c "import os, sys; from os_llm_agent.utils.vllm_helper import select_free_gpus; print(','.join(map(str, select_free_gpus(sys.stdin.read(), int(sys.argv[1]), requested_devices=os.environ.get('CUDA_VISIBLE_DEVICES')))))" "$expected_gpus" <<< "$smi_out")"
 
-if [[ "$actual_gpus" -lt "$expected_gpus" ]]; then
-  log_error "Expected at least ${expected_gpus} GPUs on ${SERVER}, detected ${actual_gpus}."
-  exit 1
+if [[ -z "${CUDA_VISIBLE_DEVICES:-}" ]]; then
+  export CUDA_VISIBLE_DEVICES="$selected_gpus"
+  log_info "Auto-selected ${expected_gpus} free GPU(s): CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}"
+else
+  log_info "GPU check passed for requested CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}"
 fi
-
-for idx in "${!gpu_mem_used[@]}"; do
-  used_mb="${gpu_mem_used[$idx]// /}"
-  [[ -z "$used_mb" ]] && continue
-  if [[ "$used_mb" -gt 2048 ]]; then
-    log_error "GPU ${idx} currently has ${used_mb} MiB in use (>2048 MiB). Free VRAM or set CUDA_VISIBLE_DEVICES."
-    exit 1
-  fi
-done
-log_info "GPU check passed (${actual_gpus} GPUs clean)."
 
 if [[ -z "${HF_TOKEN:-}" ]]; then
   log_warn "HF_TOKEN is not set. Non-gated models will work, but gated models (e.g. Llama) will fail."
@@ -111,5 +102,6 @@ n_concurrent="$("$EVAL_PYTHON" -m os_llm_agent.cli compute-concurrency --avail-r
 cat > "${REPO_ROOT}/.pids/env_runtime.sh" <<EOF
 export N_CONCURRENT=${n_concurrent}
 export AVAIL_RAM_GB=${avail_ram_gb}
+export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}
 EOF
 log_info "System RAM available: ${avail_ram_gb} GB -> N_CONCURRENT=${n_concurrent}"

@@ -38,6 +38,55 @@ def _nvidia_smi_visible_args() -> list[str]:
     return ["-i", visible] if visible else []
 
 
+def parse_gpu_memory_csv(smi_output: str) -> list[tuple[int, int]]:
+    """Parse `nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits` output."""
+    gpus: list[tuple[int, int]] = []
+    for line in smi_output.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        parts = [p.strip() for p in stripped.split(",")]
+        if len(parts) < 2:
+            raise ValueError(f"Unexpected nvidia-smi GPU memory line: {line!r}")
+        gpus.append((int(parts[0]), int(float(parts[1]))))
+    return gpus
+
+
+def select_free_gpus(
+    smi_output: str,
+    expected_gpus: int,
+    max_used_mb: int = 2048,
+    requested_devices: str | None = None,
+) -> list[int]:
+    """Validate requested GPUs or auto-select `expected_gpus` clean GPUs."""
+    gpus = parse_gpu_memory_csv(smi_output)
+    if len(gpus) < expected_gpus:
+        raise RuntimeError(
+            f"Expected at least {expected_gpus} GPU(s), detected {len(gpus)}."
+        )
+
+    if requested_devices and requested_devices.strip():
+        busy = [(idx, used) for idx, used in gpus if used > max_used_mb]
+        if busy:
+            detail = ", ".join(f"GPU {idx}: {used} MiB" for idx, used in busy)
+            raise RuntimeError(
+                f"Requested GPU(s) ({requested_devices}) exceed {max_used_mb} MiB in use: {detail}"
+            )
+        return [idx for idx, _ in gpus[:expected_gpus]]
+
+    free = [(idx, used) for idx, used in gpus if used <= max_used_mb]
+    if len(free) < expected_gpus:
+        detail = ", ".join(f"GPU {idx}: {used} MiB" for idx, used in gpus)
+        raise RuntimeError(
+            f"Need {expected_gpus} free GPU(s) (<= {max_used_mb} MiB), "
+            f"found only {len(free)} free ({detail})."
+        )
+
+    # Pick the least-used GPUs first, then preserve ascending hardware index order.
+    chosen = sorted(free, key=lambda item: (item[1], item[0]))[:expected_gpus]
+    return sorted(idx for idx, _ in chosen)
+
+
 def _is_pid_alive(pid: int) -> bool:
     try:
         os.kill(pid, 0)
