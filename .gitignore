@@ -12,6 +12,7 @@ venv/
 .cache/
 .local/
 .config/
+.tmp/
 
 # Harbor Raw Jobs & Docker Artifacts (large logs/trajectories)
 jobs/

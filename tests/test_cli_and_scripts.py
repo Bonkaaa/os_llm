@@ -305,6 +305,7 @@ def test_scripts_are_repo_isolated_and_shared_server_safe() -> None:
 
     assert "${REPO_ROOT}/.tools/bin" in common_sh
     assert "${REPO_ROOT}/hf_cache" in common_sh
+    assert "${REPO_ROOT}/.tmp" in common_sh
     assert "$HOME/.cache/huggingface" not in common_sh
     assert "${HOME}/.local/bin" not in common_sh
     assert "${HOME}/.local/bin" not in bootstrap_sh
