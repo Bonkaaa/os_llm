@@ -68,6 +68,7 @@ export HF_HUB_ENABLE_HF_TRANSFER="${HF_HUB_ENABLE_HF_TRANSFER:-1}"
 export TORCH_HOME="${TORCH_HOME:-${REPO_ROOT}/.cache/torch}"
 export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-${REPO_ROOT}/.cache/triton}"
 export VLLM_CACHE_ROOT="${VLLM_CACHE_ROOT:-${REPO_ROOT}/.cache/vllm}"
+export FLASHINFER_WORKSPACE_BASE="${FLASHINFER_WORKSPACE_BASE:-${REPO_ROOT}}"
 if [[ -z "${TMPDIR:-}" || "${TMPDIR}" == "/tmp" ]]; then
   export TMPDIR="${REPO_ROOT}/.tmp"
 fi

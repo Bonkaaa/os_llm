@@ -306,6 +306,7 @@ def test_scripts_are_repo_isolated_and_shared_server_safe() -> None:
     assert "${REPO_ROOT}/.tools/bin" in common_sh
     assert "${REPO_ROOT}/hf_cache" in common_sh
     assert "${REPO_ROOT}/.tmp" in common_sh
+    assert "FLASHINFER_WORKSPACE_BASE" in common_sh
     assert "$HOME/.cache/huggingface" not in common_sh
     assert "${HOME}/.local/bin" not in common_sh
     assert "${HOME}/.local/bin" not in bootstrap_sh
@@ -321,4 +322,6 @@ def test_scripts_are_repo_isolated_and_shared_server_safe() -> None:
     assert "select_free_gpus" in preflight_sh
     assert "export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}" in preflight_sh
     assert "env_runtime.sh" in start_vllm_sh
+    assert "VLLM_USE_FLASHINFER_SAMPLER" in start_vllm_sh
+    assert "TRITON_ATTN" in start_vllm_sh
     assert "env_runtime.sh" in stop_vllm_sh

@@ -58,6 +58,25 @@ fi
 vllm_cmd="$("$EVAL_PYTHON" -m os_llm_agent.cli build-vllm-cmd --config-dir "${REPO_ROOT}/configs" --server "$SERVER" --model "$MODEL" --host "$VLLM_HOST" --port "$VLLM_PORT" --format shell)"
 vllm_log="${REPO_ROOT}/logs/vllm_${MODEL}.log"
 
+nvcc_bin="$(command -v nvcc || echo /usr/local/cuda/bin/nvcc)"
+nvcc_needs_triton=0
+if [[ -x "$nvcc_bin" ]]; then
+  nvcc_ver="$("$nvcc_bin" --version 2>/dev/null | sed -n 's/.*release \([0-9]\+\.[0-9]\+\).*/\1/p' | head -n 1 || true)"
+  if [[ -n "$nvcc_ver" ]] && "$EVAL_PYTHON" -c "import sys; maj, min_ = map(int, sys.argv[1].split('.')); sys.exit(0 if (maj, min_) < (12, 4) else 1)" "$nvcc_ver"; then
+    nvcc_needs_triton=1
+  fi
+else
+  nvcc_needs_triton=1
+fi
+
+if [[ "$nvcc_needs_triton" -eq 1 ]]; then
+  export VLLM_USE_FLASHINFER_SAMPLER="${VLLM_USE_FLASHINFER_SAMPLER:-0}"
+  if [[ "$vllm_cmd" != *"--attention-backend"* ]]; then
+    vllm_cmd="${vllm_cmd} --attention-backend TRITON_ATTN"
+  fi
+  log_info "CUDA toolkit < 12.4 (or missing nvcc); bypassing FlashInfer JIT (VLLM_USE_FLASHINFER_SAMPLER=${VLLM_USE_FLASHINFER_SAMPLER}, --attention-backend TRITON_ATTN)."
+fi
+
 log_info "Starting vLLM for ${MODEL} (served_model_name=${served_name})..."
 log_info "Command: ${vllm_cmd}"
 
