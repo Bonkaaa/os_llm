@@ -1,4 +1,4 @@
-"""Tests for Harbor command building and concurrency calculations."""
+ """Tests for Harbor command building and concurrency calculations."""
 
 import json
 from pathlib import Path
@@ -63,10 +63,10 @@ def test_build_harbor_cmd_tb41_cpu_with_exclusions_and_terminus_kwargs() -> None
     assert cmd[cmd.index("--job-name") + 1] == "neptune_tb41_cpu_terminus-2_M1_think-on_k3"
 
     x_values = [cmd[i + 1] for i, tok in enumerate(cmd) if tok == "-x"]
-    assert x_values == excluded
-    assert "jax-speedrun-gpu" in x_values
-    assert "fp8-rmsnorm-gemm" in x_values
-    assert "math-eval-grader" in x_values
+    assert x_values == [f"*/{t}" for t in excluded]
+    assert "*/jax-speedrun-gpu" in x_values
+    assert "*/fp8-rmsnorm-gemm" in x_values
+    assert "*/math-eval-grader" in x_values
 
     aks = _extract_ak(cmd)
     assert "extra_body" not in aks
@@ -93,8 +93,9 @@ def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
         run_id="smoke_run",
         config_dir=CONFIG_DIR,
     )
-    t_smoke = [smoke_cmd[i + 1] for i, tok in enumerate(smoke_cmd) if tok == "-t"]
-    assert t_smoke == smoke_tasks
+    i_smoke = [smoke_cmd[i + 1] for i, tok in enumerate(smoke_cmd) if tok == "-i"]
+    assert i_smoke == [f"*/{t}" for t in smoke_tasks]
+    assert "-t" not in smoke_cmd
     aks_off = _extract_ak(smoke_cmd)
     assert aks_off["temperature"] == str(m2.recommended_temp_non_thinking)
     assert json.loads(aks_off["llm_call_kwargs"])["extra_body"] == {
@@ -114,8 +115,9 @@ def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
         config_dir=CONFIG_DIR,
     )
     assert dev30_cmd[dev30_cmd.index("-d") + 1] == "terminal-bench/terminal-bench-2-1"
-    t_dev30 = [dev30_cmd[i + 1] for i, tok in enumerate(dev30_cmd) if tok == "-t"]
-    assert len(t_dev30) == 30
+    i_dev30 = [dev30_cmd[i + 1] for i, tok in enumerate(dev30_cmd) if tok == "-i"]
+    assert len(i_dev30) == 30
+    assert i_dev30[0].startswith("*/")
     aks_m6 = _extract_ak(dev30_cmd)
     assert "extra_body" not in json.loads(aks_m6["llm_call_kwargs"])
 
@@ -130,6 +132,7 @@ def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
         config_dir=CONFIG_DIR,
     )
     assert mini_cmd[mini_cmd.index("-d") + 1] == "terminal-bench/terminal-bench-2-1"
+    assert "-i" not in mini_cmd
     assert "-t" not in mini_cmd
     assert "-x" not in mini_cmd
     assert "--ak" not in mini_cmd

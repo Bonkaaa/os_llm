@@ -56,6 +56,7 @@ elif [[ "$AGENT" == "mini-swe-agent" ]]; then
 else
   export OPENAI_API_BASE="http://127.0.0.1:${VLLM_PORT}/v1"
 fi
+export OPENAI_BASE_URL="${OPENAI_API_BASE}"
 export OPENAI_API_KEY="local-vllm"
 export MSWEA_COST_TRACKING="${MSWEA_COST_TRACKING:-ignore_errors}"
 

@@ -28,6 +28,11 @@ def compute_n_concurrent(
     return max(min_c, min(max_c, raw))
 
 
+def _qualify_task_pattern(task: str) -> str:
+    """Normalize bare task names to match Harbor's `org/task` identifiers."""
+    return task if "/" in task else f"*/{task}"
+
+
 def build_harbor_command(
     suite: str,
     agent: str,
@@ -67,13 +72,13 @@ def build_harbor_command(
     benchmarks_dir = config_dir / "benchmarks"
     if suite == "tb41_cpu":
         for task in load_task_list(benchmarks_dir / "tb41_gpu_excluded.txt"):
-            cmd.extend(["-x", task])
+            cmd.extend(["-x", _qualify_task_pattern(task)])
     elif suite == "smoke":
         for task in load_task_list(benchmarks_dir / "tb41_smoke3.txt"):
-            cmd.extend(["-t", task])
+            cmd.extend(["-i", _qualify_task_pattern(task)])
     elif suite == "tb21_dev30":
         for task in load_task_list(benchmarks_dir / "tb21_dev30.txt"):
-            cmd.extend(["-t", task])
+            cmd.extend(["-i", _qualify_task_pattern(task)])
 
     if agent == "terminus-2":
         temp = (
