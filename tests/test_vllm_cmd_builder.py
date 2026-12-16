@@ -134,6 +134,8 @@ def test_build_vllm_cmd_ada_sm89_tp2_no_nvlink() -> None:
     assert cmd[cmd.index("--tensor-parallel-size") + 1] == "2"
     assert "--kv-cache-dtype" in cmd
     assert "--disable-custom-all-reduce" in cmd
+    assert "--reasoning-parser" in cmd
+    assert cmd[cmd.index("--reasoning-parser") + 1] == "qwen3"
 
 
 def test_build_vllm_cmd_ada_sm89_tp2_with_nvlink() -> None:

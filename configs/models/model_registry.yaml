@@ -11,7 +11,7 @@ models:
     gated: false
     fp8_kv_cache_safe: true
     fallback_quantization: null
-    extra_vllm_args: []
+    extra_vllm_args: ["--reasoning-parser", "qwen3"]
 
   M2_qwen38_27b:
     hf_repo_fp8_or_native: "Qwen/Qwen3.8-27B-FP8"
@@ -25,7 +25,7 @@ models:
     gated: false
     fp8_kv_cache_safe: true
     fallback_quantization: null
-    extra_vllm_args: []
+    extra_vllm_args: ["--reasoning-parser", "qwen3"]
 
   M3_qwen36_35b_a3b:
     hf_repo_fp8_or_native: "Qwen/Qwen3.6-35B-A3B-FP8"
@@ -39,7 +39,7 @@ models:
     gated: false
     fp8_kv_cache_safe: true
     fallback_quantization: null
-    extra_vllm_args: []
+    extra_vllm_args: ["--reasoning-parser", "qwen3"]
 
   M4_gpt_oss_120b:
     hf_repo_fp8_or_native: "openai/gpt-oss-120b"
@@ -53,7 +53,7 @@ models:
     gated: false
     fp8_kv_cache_safe: false
     fallback_quantization: null
-    extra_vllm_args: []
+    extra_vllm_args: ["--reasoning-parser", "openai_gptoss"]
 
   M5_glm45_air:
     hf_repo_fp8_or_native: "zai-org/GLM-4.5-Air-FP8"
@@ -67,7 +67,7 @@ models:
     gated: false
     fp8_kv_cache_safe: true
     fallback_quantization: null
-    extra_vllm_args: []
+    extra_vllm_args: ["--reasoning-parser", "glm45"]
 
   M6_llama33_70b:
     hf_repo_fp8_or_native: "meta-llama/Llama-3.3-70B-Instruct-FP8"
