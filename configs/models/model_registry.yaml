@@ -17,7 +17,7 @@ models:
     hf_repo_fp8_or_native: "Qwen/Qwen3.8-27B-FP8"
     hf_repo_bf16_or_awq_fallback: "Qwen/Qwen3.8-27B"
     served_model_name: "qwen38-27b"
-    max_model_len: 32768
+    max_model_len: 65536
     supports_thinking_toggle: true
     recommended_temp_thinking: 0.6
     recommended_temp_non_thinking: 0.2

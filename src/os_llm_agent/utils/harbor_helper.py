@@ -96,4 +96,14 @@ def build_harbor_command(
         serialized = json.dumps(llm_call_kwargs, separators=(",", ":"))
         cmd.extend(["--ak", f"llm_call_kwargs={serialized}"])
 
+        model_info = json.dumps(
+            {
+                "max_input_tokens": model_spec.max_model_len,
+                "max_tokens": model_spec.max_model_len,
+                "litellm_provider": "openai",
+            },
+            separators=(",", ":"),
+        )
+        cmd.extend(["--ak", f"model_info={model_info}"])
+
     return cmd
