@@ -75,9 +75,10 @@ def test_build_harbor_cmd_tb41_cpu_with_exclusions_and_terminus_kwargs() -> None
     assert llm_kwargs["top_p"] == m1.top_p
     assert llm_kwargs["extra_body"] == {"chat_template_kwargs": {"enable_thinking": True}}
     model_info = json.loads(aks["model_info"])
-    assert model_info["max_input_tokens"] == m1.max_model_len
-    assert model_info["max_tokens"] == m1.max_model_len
+    assert model_info["max_input_tokens"] == int(m1.max_model_len * 0.80)
+    assert model_info["max_tokens"] == int(m1.max_model_len * 0.80)
     assert "max_output_tokens" not in model_info
+    assert aks["proactive_summarization_threshold"] == "14000"
 
 
 def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:

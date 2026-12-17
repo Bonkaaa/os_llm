@@ -96,14 +96,21 @@ def build_harbor_command(
         serialized = json.dumps(llm_call_kwargs, separators=(",", ":"))
         cmd.extend(["--ak", f"llm_call_kwargs={serialized}"])
 
+        # LiteLLM estimates token counts with a generic OpenAI tokenizer that
+        # undercounts Qwen/GLM tokens by ~10-15% (plus chat-template overhead).
+        # Reserve a 20% headroom on the reported context limit and trigger
+        # proactive summarization early enough that thinking + summary fit.
+        safe_ctx_limit = int(model_spec.max_model_len * 0.80)
+        proactive_threshold = 14000 if model_spec.max_model_len >= 65536 else 8000
         model_info = json.dumps(
             {
-                "max_input_tokens": model_spec.max_model_len,
-                "max_tokens": model_spec.max_model_len,
+                "max_input_tokens": safe_ctx_limit,
+                "max_tokens": safe_ctx_limit,
                 "litellm_provider": "openai",
             },
             separators=(",", ":"),
         )
         cmd.extend(["--ak", f"model_info={model_info}"])
+        cmd.extend(["--ak", f"proactive_summarization_threshold={proactive_threshold}"])
 
     return cmd
