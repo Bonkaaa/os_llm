@@ -67,6 +67,7 @@ def test_build_harbor_cmd_tb41_cpu_with_exclusions_and_terminus_kwargs() -> None
     assert "*/jax-speedrun-gpu" in x_values
     assert "*/fp8-rmsnorm-gemm" in x_values
     assert "*/math-eval-grader" in x_values
+    assert cmd[cmd.index("--agent-timeout-multiplier") + 1] == "0.375"
 
     aks = _extract_ak(cmd)
     assert "extra_body" not in aks
@@ -79,6 +80,8 @@ def test_build_harbor_cmd_tb41_cpu_with_exclusions_and_terminus_kwargs() -> None
     assert model_info["max_tokens"] == int(m1.max_model_len * 0.80)
     assert "max_output_tokens" not in model_info
     assert aks["proactive_summarization_threshold"] == "14000"
+    assert aks["max_turns"] == "80"
+    assert aks["suppress_max_turns_warning"] == "true"
 
 
 def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
@@ -101,7 +104,9 @@ def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
     i_smoke = [smoke_cmd[i + 1] for i, tok in enumerate(smoke_cmd) if tok == "-i"]
     assert i_smoke == [f"*/{t}" for t in smoke_tasks]
     assert "-t" not in smoke_cmd
+    assert "--agent-timeout-multiplier" not in smoke_cmd
     aks_off = _extract_ak(smoke_cmd)
+    assert aks_off["max_turns"] == "80"
     assert aks_off["temperature"] == str(m2.recommended_temp_non_thinking)
     assert json.loads(aks_off["llm_call_kwargs"])["extra_body"] == {
         "chat_template_kwargs": {"enable_thinking": False}
@@ -140,4 +145,5 @@ def test_build_harbor_cmd_smoke_dev30_and_mini_swe_agent() -> None:
     assert "-i" not in mini_cmd
     assert "-t" not in mini_cmd
     assert "-x" not in mini_cmd
+    assert "--agent-timeout-multiplier" not in mini_cmd
     assert "--ak" not in mini_cmd

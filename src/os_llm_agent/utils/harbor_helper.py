@@ -73,6 +73,8 @@ def build_harbor_command(
     if suite == "tb41_cpu":
         for task in load_task_list(benchmarks_dir / "tb41_gpu_excluded.txt"):
             cmd.extend(["-x", _qualify_task_pattern(task)])
+        # Cap TB 4.1's 8h (28800s) default agent timeout to a 3h safety backstop.
+        cmd.extend(["--agent-timeout-multiplier", "0.375"])
     elif suite == "smoke":
         for task in load_task_list(benchmarks_dir / "tb41_smoke3.txt"):
             cmd.extend(["-i", _qualify_task_pattern(task)])
@@ -112,5 +114,7 @@ def build_harbor_command(
         )
         cmd.extend(["--ak", f"model_info={model_info}"])
         cmd.extend(["--ak", f"proactive_summarization_threshold={proactive_threshold}"])
+        # Cap turns at 80 (Harbor defaults to 1e6) so looped runs stop cleanly.
+        cmd.extend(["--ak", "max_turns=80", "--ak", "suppress_max_turns_warning=true"])
 
     return cmd
